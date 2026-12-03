@@ -288,6 +288,8 @@ jobs:
           4. Read the diff below, and the code at HEAD where a fix depends on code outside the diff.
           5. A finding the author answered with a reason instead of a change (a reply on the PR) is
              addressed if the reason holds; say so.
+          6. Skip any earlier finding that was only a nit or an optional suggestion: do not list it
+             and do not count it in M. Only actual issues are tracked.
 
           Report in ONE comment, with \`gh pr comment ${PR_NUMBER}\`, as a list with one line per
           earlier finding: its file and line, then Addressed or Not addressed, then at most one sentence
@@ -393,6 +395,14 @@ jobs:
 
           Work highest-severity first — security, then correctness, then everything else — so that if
           the run is cut short, what did get posted is what mattered most.
+
+          Post only actual issues: something that is wrong, unsafe, or will break or degrade behavior
+          with the code as written and its current callers. Do NOT post nitpicks, whatever category
+          the instructions above list them under: style or naming preferences, optional refactors,
+          comment wording, hypothetical future scenarios, hardening against a case nothing triggers
+          today, or \"consider\" suggestions. A nit is not required to be fixed, so it only costs the
+          author a round. If you would label a finding \"nit\" or \"optional\", leave it out. If there
+          is no actual issue, that is a good outcome: post only the summary comment.
 
           A previous run on this PR may have been cut short partway through, leaving some of its
           findings already posted. Check the existing comments first (\`gh pr view --comments\`) and do
