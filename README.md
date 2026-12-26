@@ -6,13 +6,15 @@ This repo is public on purpose: GitHub forbids a public repository from calling 
 in a private one, and `harumi-cli` is public. Nothing here is secret. Credentials come from the
 caller's OIDC token and `secrets`.
 
-## Claude Code review
+## Gemini Helium PR review
 
-`.github/workflows/claude-code-review.yml` runs a Claude review on a pull request. A caller supplies
-its own review prompt (which should differ per repo) and nothing else unless it needs to.
+`.github/workflows/claude-code-review.yml` reviews a pull request's patch with Gemini Helium on
+Harumi's Vertex AI project. The path is retained for the GitHub Workload Identity Federation grant.
+Callers supply their own review criteria. The workflow posts one regular PR comment; the model has
+no access to GitHub credentials and sees only the bounded patch and recent discussion.
 
 ```yaml
-name: Claude Code Review
+name: Gemini Helium PR Review
 
 on:
   pull_request:
@@ -24,7 +26,7 @@ jobs:
       contents: read
       pull-requests: write
       id-token: write
-    uses: harumi-io/workflows/.github/workflows/claude-code-review.yml@v1
+    uses: harumi-io/workflows/.github/workflows/claude-code-review.yml@<commit-sha>
     with:
       prompt_full: |
         ...
@@ -32,15 +34,16 @@ jobs:
         ...
 ```
 
-Pin a tag (`@v1`), never `@main`: a bad edit here would otherwise reach every repo at once. Bump
+Pin a commit SHA, never `@main`: a bad edit here would otherwise reach every repo at once. Bump
 the pin per repo like a dependency upgrade. Inputs and their defaults are documented in the workflow.
 
-`bash scripts/check-review-prompt.sh` checks the prompt and diff-scoping step; CI runs it.
+`python3 scripts/check-review-prompt.py` checks first and follow-up review behavior; CI runs it.
 
 ### Changing it
 
-A backwards-compatible change moves the tag: `git tag -f v1 && git push -f origin v1`. A breaking
-change (an input renamed or removed, a new required input) cuts `v2` and callers move deliberately.
+The Bedrock reviewer remains available at old SHA pins. Upgrade callers deliberately. Gemini uses
+keyless Vertex authentication, and an authentication or model error fails the review without falling
+back to another provider.
 
 ## Undraft when green
 

@@ -1,0 +1,20 @@
+name: Vertex review canary
+
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review]
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: write
+  id-token: write
+
+jobs:
+  canary:
+    if: github.head_ref == 'ci/vertex-pr-review'
+    uses: ./.github/workflows/claude-code-review.yml
+    with:
+      prompt_full: |
+        Review the patch for concrete correctness issues. This is a smoke test of
+        keyless Vertex inference and PR comment posting. Keep the report brief.
