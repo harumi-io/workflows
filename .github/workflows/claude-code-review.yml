@@ -149,7 +149,7 @@ jobs:
                       f'Patch ({"truncated" if truncated else "complete"}):\n{diff}'
                   )}]}],
                   'generationConfig': {
-                      'maxOutputTokens': 8192,
+                      'maxOutputTokens': 32768,
                       'thinkingConfig': {'thinkingLevel': 'LOW' if verify else 'HIGH'},
                   },
               }
@@ -161,10 +161,12 @@ jobs:
               )
               with urllib.request.urlopen(request, timeout=180) as response:
                   result = json.load(response)
-              candidate = result['candidates'][0]
-              report = ''.join(part.get('text', '') for part in candidate['content']['parts'] if not part.get('thought'))
-              if candidate['finishReason'] != 'STOP' or not report.strip():
-                  raise RuntimeError('Vertex did not return a complete review')
+              candidate = result.get('candidates', [{}])[0]
+              finish_reason = candidate.get('finishReason', result.get('promptFeedback', {}).get('blockReason', 'unknown'))
+              parts = candidate.get('content', {}).get('parts', [])
+              report = ''.join(part.get('text', '') for part in parts if not part.get('thought'))
+              if finish_reason != 'STOP' or not report.strip():
+                  raise RuntimeError(f'Vertex did not return a complete review (finish reason: {finish_reason})')
           else:
               report = 'There are no patch changes to review.'
 
