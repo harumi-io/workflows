@@ -161,7 +161,7 @@ jobs:
               )
               with urllib.request.urlopen(request, timeout=180) as response:
                   result = json.load(response)
-              candidate = result.get('candidates', [{}])[0]
+              candidate = (result.get('candidates') or [{}])[0]
               finish_reason = candidate.get('finishReason', result.get('promptFeedback', {}).get('blockReason', 'unknown'))
               parts = candidate.get('content', {}).get('parts', [])
               report = ''.join(part.get('text', '') for part in parts if not part.get('thought'))

@@ -76,3 +76,12 @@ with tempfile.TemporaryDirectory() as directory, contextlib.chdir(directory):
         assert 'Full criteria' in payload['systemInstruction']['parts'][0]['text']
         assert 'Patch (truncated):' in payload['contents'][0]['parts'][0]['text']
         assert 'omitted portion was not reviewed' in Path('gemini-review.md').read_text()
+
+        blocked = {'candidates': [], 'promptFeedback': {'blockReason': 'SAFETY'}}
+        request.side_effect = lambda *args, **kwargs: io.StringIO(json.dumps(blocked))
+        try:
+            exec(script, {})
+        except RuntimeError as error:
+            assert 'finish reason: SAFETY' in str(error)
+        else:
+            raise AssertionError('Blocked reviews must fail with the Vertex block reason')
